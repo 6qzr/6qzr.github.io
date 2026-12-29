@@ -22,7 +22,7 @@ highlights:
   - "Shipped with the security of its own deployment thought through: a restricted key, a referrer policy chosen so the restriction still works, and cache rules that stop returning visitors being stranded on an old build."
 repo: "https://github.com/6qzr/restaurant-picker"
 repoNote: null
-order: 3
+order: 4
 featured: true
 ---
 

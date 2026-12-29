@@ -4,7 +4,7 @@
  * Content lives here rather than inside components so that updating the site
  * after a new job, certificate or project is a one-file edit.
  *
- * Sourced from the CV (Feb 2026). Paragraphs marked `NEEDS HIS VOICE` are
+ * Sourced from the CV (Dec 2026). Paragraphs marked `NEEDS HIS VOICE` are
  * drafts written from the CV — they are accurate, but they should be replaced
  * with Mohammed's own words, because the point of this page is that a person
  * shows up before a skill list does.
@@ -25,13 +25,13 @@ export const person = {
 
   /**
    * Doubles as the hero lede and the meta description, so it has to state the
-   * three things he can be hired for in one breath: building, securing what he
-   * builds, and security work in its own right.
+   * things he can be hired for in one breath: .NET backends, AI agents, and
+   * security work in its own right.
    */
   summary:
-    "I build backends in .NET, secure what I build, and take on cybersecurity work in its own right. Computer Science graduate, based in Muscat, Oman.",
+    "I build .NET backends and AI agents, secure what I build, and take on cybersecurity work in its own right. Computer Science graduate, based in Muscat, Oman.",
 
-  roles: ["Full-stack developer", "Cybersecurity"],
+  roles: ["Software engineer", ".NET & AI agents"],
 } as const;
 
 /** NEEDS HIS VOICE — accurate from the CV, but written by someone else. */
@@ -47,7 +47,7 @@ export const about = {
   facts: [
     { label: "Based in", value: "Muscat, Oman" },
     { label: "Studied at", value: "Sultan Qaboos University" },
-    { label: "Currently", value: ".NET team lead at Tamayuz" },
+    { label: "Currently", value: "Leading an AI engineering team at Tamayuz" },
     { label: "Happiest when", value: "A hard problem finally gives way" },
   ],
 } as const;
@@ -70,6 +70,7 @@ export const duality = {
         "Entity Framework Core and SQL Server",
         "Relational design from ERD to production schema",
         "TypeScript and Angular on the front end",
+        "AI agents and durable workflows: LangGraph, Temporal",
         "Git-based sprint workflow, as team lead",
       ],
     },
@@ -91,8 +92,9 @@ export const duality = {
 /**
  * The full stack, listed under the spiral.
  *
- * `spotlight` marks the ones that ride the golden spiral: one per group, so
- * the spiral mirrors the five headings in the list.
+ * `spotlight` marks the ones that ride the golden spiral: one from each group
+ * but Delivery, because there are six groups and room for five chips. On a
+ * phone only the first, third and fifth of them show.
  *
  * Five is a measured limit, not a preference. Arc length on a logarithmic
  * spiral is 3.41x the radius span, so the 536px orbit beside the list offers
@@ -112,6 +114,7 @@ export const stack = [
   { name: "SQL", group: "data", spotlight: false },
   { name: "Angular", group: "backend", spotlight: false },
   { name: "REST APIs", group: "backend", spotlight: false },
+  { name: "FastAPI", group: "backend", spotlight: false },
   { name: "JWT Auth", group: "security", spotlight: false },
   { name: "SIEM", group: "security", spotlight: false },
   { name: "Nmap", group: "security", spotlight: true },
@@ -119,8 +122,14 @@ export const stack = [
   { name: "OWASP ZAP", group: "security", spotlight: false },
   { name: "MITRE ATT&CK", group: "security", spotlight: false },
   { name: "Secure SDLC", group: "security", spotlight: false },
+  { name: "LangGraph", group: "ai", spotlight: true },
+  { name: "RAG", group: "ai", spotlight: false },
+  { name: "MCP", group: "ai", spotlight: false },
+  { name: "Pydantic", group: "ai", spotlight: false },
+  { name: "Playwright", group: "ai", spotlight: false },
+  { name: "Temporal", group: "ai", spotlight: false },
   { name: "Git", group: "devops", spotlight: false },
-  { name: "GitHub Actions", group: "devops", spotlight: true },
+  { name: "GitHub Actions", group: "devops", spotlight: false },
   { name: "Docker", group: "devops", spotlight: false },
 ] as const;
 
@@ -130,9 +139,17 @@ export const stackGroupLabels: Record<StackGroup, string> = {
   language: "Languages",
   backend: "Web & APIs",
   data: "Data",
+  ai: "AI & agents",
   security: "Security",
   devops: "Delivery",
 };
+
+/** How each project track is labelled on the cards and the project pages. */
+export const trackLabels = {
+  security: "Security",
+  fullstack: "Full stack",
+  ai: "AI engineering",
+} as const;
 
 /**
  * `track` drives the accent, the same two-colour language the project cards
@@ -151,7 +168,7 @@ export const timeline = [
     points: [
       "Led a team of four, owning architecture, branching strategy and code reviews across 53 tracked issues and two sprints.",
       "Shipped an ASP.NET Core backend with a TypeScript and Bootstrap 5 frontend, then ported it to Angular: 34 components, route guards, unit tests.",
-      "Three-layer API (repository, service, controller) on EF Core and SQL Server, with soft deletes and role-based access.",
+      "Now team leader on the AI engineering track: agents and workflows with LangGraph, Playwright and Temporal.",
     ],
   },
   {

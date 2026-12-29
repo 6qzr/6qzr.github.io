@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { trackLabels } from "../data/site";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -19,7 +20,7 @@ const { data } = project;
 // the thing worked without knowing what it was.
 const highlights = compact ? data.highlights.slice(0, 1) : data.highlights;
 
-const trackLabel = data.track === "security" ? "Security" : "Full stack";
+const trackLabel = trackLabels[data.track];
 ---
 
 <article
@@ -52,7 +53,7 @@ const trackLabel = data.track === "security" ? "Security" : "Full stack";
   </ul>
 
   <ul class="card__stack">
-    {data.stack.map((tech) => <li class="glass">{tech}</li>)}
+    {data.stack.map((tech) => <li class="glass-flat">{tech}</li>)}
   </ul>
 
   <div class="card__foot">

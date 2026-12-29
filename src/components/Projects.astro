@@ -11,7 +11,7 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
   <div class="shell">
     <header class="head" data-reveal>
       <p class="t-eyebrow head__eyebrow on-scene">Selected work</p>
-      <h2 class="t-h2 on-scene head__title">Three that carry weight.</h2>
+      <h2 class="t-h2 on-scene head__title">Four that carry weight.</h2>
       <p class="t-body head__note on-scene">
         Tap the top card to deal the next one. The rest is on{" "}
         <a href="https://github.com/6qzr" target="_blank" rel="noopener noreferrer">GitHub</a>.
@@ -171,24 +171,11 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
     .deck__card :global(.card__highlights) {
       display: none;
     }
-
-    /*
-      The cards behind the front one are nine tenths covered. Keeping a live
-      backdrop-filter on each of them costs an iPhone a full-size blur per
-      frame for something almost nobody can see.
-    */
-    .deck__card:not(.is-front) {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
 
   /*
-    The glass lives here, on the transformed element, not on the card inside.
-    A transform makes an element a backdrop root, so a backdrop-filter on a
-    descendant has nothing behind it to blur and the panel goes flat and
-    see-through. The deck also carries no data-reveal for the same reason: a
-    filling opacity animation on an ancestor breaks it the same way, and its
+    The glass lives here, on the element that moves, not on the card inside, so
+    there is one surface per card. The deck carries no data-reveal, because its
     keyframes animate transform, which would fight the deck's own.
   */
   .deck__card {
@@ -204,10 +191,9 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
   }
 
   /*
-    Promoted only while a card is actually in flight. Three permanently
-    promoted layers, each with a backdrop-filter over a fixed photograph, is
-    memory an iPhone spends the whole visit on an animation that runs for
-    720ms at a time.
+    Promoted only while a card is actually in flight. A permanent layer per
+    card is memory an iPhone spends the whole visit on an animation that runs
+    for 720ms at a time.
   */
   .deck.is-flying .deck__card {
     will-change: transform;
@@ -232,8 +218,6 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
     background: none;
     border: none;
     box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
   .deck__card :global(.card)::before {
     display: none;
@@ -243,17 +227,18 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
     cursor: pointer;
   }
   .deck.is-ready .deck__card.is-front:hover {
-    /* A small lift on hover, so it reads as something you can pick up. */
-    filter: drop-shadow(0 18px 34px rgb(4 16 28 / 0.22));
+    /* A small lift on hover, so it reads as something you can pick up. A
+       box-shadow, not a drop-shadow filter: the pointer rests here the whole
+       time someone is reading, and the filter was re-run every frame. */
+    box-shadow: var(--glass-shadow), 0 18px 34px rgb(4 16 28 / 0.22);
   }
   /*
     A finger has no hover. On a touch screen that rule fires on tap and sticks
-    there until something else is tapped, and a drop-shadow filter on a glass
-    card forces it to re-composite for as long as it lasts.
+    there until something else is tapped.
   */
   @media (hover: none) {
     .deck.is-ready .deck__card.is-front:hover {
-      filter: none;
+      box-shadow: var(--glass-shadow);
     }
   }
 
@@ -271,8 +256,6 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
     border: 1px solid var(--glass-edge);
     border-radius: 999px;
     background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(175%);
     color: var(--ink);
     cursor: pointer;
   }

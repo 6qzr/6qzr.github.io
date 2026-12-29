@@ -22,7 +22,7 @@ highlights:
   - "Delivered through a structured GitHub workflow: 53 tracked issues across two sprints."
 repo: "https://github.com/OPAL2-DotNet-Bootcamp-2026/OmanCommunityServicesPlatform"
 repoNote: null
-order: 2
+order: 3
 featured: true
 ---
 

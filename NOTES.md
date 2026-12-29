@@ -29,21 +29,28 @@ updating the path in `site.ts` if the filename changes.
 
 ## Traps
 
-**Glass must sit on the outermost transformed or animated element, never
-inside one.** A `transform`, a `filter`, or a filling opacity animation on an
-ancestor makes that ancestor a backdrop root, so a `backdrop-filter` on a
-descendant has nothing behind it to blur and the panel goes flat and
-see-through. This has bitten twice:
+**Panels do not blur live, and must not go back to it.** Only `.glass` (the nav
+and the hero button) uses `backdrop-filter`. The leaf canvas repaints every
+frame, and any repaint over a live blur makes the browser compute that blur
+again, so with it on the panels the page ran at 8 to 40fps while standing
+still, worst on the project deck. `.glass-deep` instead paints a pre-blurred
+48x27 copy of the backdrop, one per theme, generated into
+`src/styles/glass-backdrop.css`. `.glass-flat` is tint only, for chips and
+anything that sits on a panel. After changing the backdrop, the dusk grade or
+the scrim, run:
 
-- The timeline panels, where `data-reveal` was on the `<li>` wrapper.
-- The project deck, where the card was inside a transformed positioning
-  wrapper *and* the deck carried `data-reveal`. The fix was to move
-  `glass-deep` onto the transformed `.deck__card` and strip the surface from
-  the card inside, so there is one pane of glass rather than two stacked.
+```bash
+python tools/build_glass_backdrop.py   # needs Pillow and numpy
+```
 
-The deck also carries no `data-reveal`, for a second reason: the `rise`
-keyframes animate `transform` with `forwards`, which would pin the card over
-the placement the stack script sets.
+**The deck carries no `data-reveal`.** The `rise` keyframes animate
+`transform`, which would fight the placement the stack script sets.
+
+**A script that scrolls every frame must pass `behavior: "instant"`.** `html`
+has `scroll-behavior: smooth` for the anchor links, and plain
+`scrollTo(x, y)` obeys it. The slide glide used to ask for a new smooth scroll
+sixty times a second, each cancelling the last, so the page sat still for about
+540ms after a flick and then lurched. It now moves within a frame or two.
 
 **Fallback font metrics are measured, not guessed.** `global.css` declares
 `Inter Fallback` and `Instrument Serif Fallback` with `size-adjust`,
@@ -77,7 +84,8 @@ add a chip and redo that sum.
 **The spiral cannot hold many chips.** A golden spiral widens by phi every
 quarter turn, so the arc has room for roughly nine readable pills at desktop
 width and about five on a phone, where alternates are hidden in CSS. That is
-why only `spotlight` entries ride it and the full list sits below. The radius
+why only `spotlight` entries ride it and the full list sits beside it. There are
+six groups and five places, so Delivery has no chip. The radius
 inset in `orbit.ts` is proportional rather than a flat 80px, which a phone
 container cannot spare.
 

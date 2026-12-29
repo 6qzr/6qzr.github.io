@@ -2,21 +2,28 @@
 
 **[6qzr.github.io](https://6qzr.github.io)**
 
-Computer Science graduate specialising in cybersecurity. I build backends in
-.NET, secure what I build, and take on cybersecurity work in its own right.
+Software engineer working in .NET and AI agents. Computer Science graduate
+specialised in cybersecurity: I secure what I build, and take on security work
+in its own right.
 Based in Muscat, Oman.
 
 ## Background
 
 - BSc Computer Science, Sultan Qaboos University. Specialised in cybersecurity
   and computing infrastructure. GPA 3.56, Dean's List 2021 to 2024.
-- Backend .NET developer and team lead on the Codeline and Rihal bootcamp,
-  leading four engineers through a full delivery.
+- Full stack .NET developer and team lead on the Tamayuz Program (Codeline and
+  Rihal), leading a team of four through a full delivery, and now team leader on
+  its AI engineering track.
 - Information security rotation at Ooredoo across SOC, application security,
   GRC and network security.
 - ISC2 Certified in Cybersecurity (CC).
 
 ## Selected work
+
+**AI Agents & Workflows.** Current work, as team leader. An AI testing agent
+built with LangGraph and Playwright MCP that runs browser test cases against a
+web app and reports pass or fail, and durable workflows on Temporal with retry
+policies, timeouts and crash-recovery tests.
 
 **Hybrid Automated Vulnerability Scanner.** Graduation project. Finds
 vulnerabilities in both source code and third-party libraries, resolving
@@ -26,15 +33,16 @@ automatically on every change through GitHub Actions.
 
 **Oman Community Services Platform.** Bootcamp capstone, as team lead. A
 RESTful Web API that routes citizen reports to the responsible government
-department. Ten-entity relational model, ASP.NET Core with EF Core and SQL
-Server, three-layer architecture, delivered across two sprints and 56 tracked
-issues.
+department. Eleven-entity relational model, ASP.NET Core with EF Core and SQL
+Server, three-layer architecture, secured with JWT and Argon2, delivered across
+two sprints and 53 tracked issues.
 
 ## Skills
 
-C#, Java, Python, SQL · ASP.NET Core, Entity Framework Core, Spring Boot,
-REST, JWT · SQL Server · SIEM, Nmap, Wireshark, MITRE ATT&CK, cryptography,
-secure SDLC · Git, GitHub Actions
+C#, Python, SQL, JavaScript, TypeScript, Java · ASP.NET Core, Entity Framework
+Core, FastAPI, Angular, REST, JWT · SQL Server · LangGraph, RAG, MCP, Pydantic,
+Playwright, Temporal · SIEM, Nmap, Wireshark, OWASP ZAP, MITRE ATT&CK, secure
+SDLC · Docker, Git, GitHub Actions
 
 ## Contact
 

@@ -54,7 +54,7 @@ const grouped = (Object.keys(stackGroupLabels) as StackGroup[]).map((group) => (
 
           {orbiting.map((item) => (
             <span
-              class:list={["chip", "glass", { "chip--security": item.group === "security" }]}
+              class:list={["chip", "glass-flat", { "chip--security": item.group === "security" }]}
               data-orbit-card
             >
               <span class="chip__dot" aria-hidden="true"></span>
@@ -69,8 +69,8 @@ const grouped = (Object.keys(stackGroupLabels) as StackGroup[]).map((group) => (
           <p class="t-eyebrow head__eyebrow on-scene">What I work with</p>
           <h2 class="t-h2 on-scene head__title">Tools I reach for.</h2>
           <p class="t-body on-scene head__note">
-            Backend and data on one side, and the tooling I use to keep it
-            secure on the other.
+            Backend, data and AI agents on one side, and the tooling I use to
+            keep it all secure on the other.
           </p>
         </header>
 
@@ -171,6 +171,8 @@ const grouped = (Object.keys(stackGroupLabels) as StackGroup[]).map((group) => (
     letter-spacing: 0.002em;
     color: var(--ink);
     white-space: nowrap;
+    /* The heavier tint, since there is no blur to calm the photo behind. */
+    background: var(--glass-bg-deep);
     /* The script writes transform and opacity every frame; both stay on the
        compositor. */
     will-change: transform, opacity;
@@ -256,6 +258,11 @@ const grouped = (Object.keys(stackGroupLabels) as StackGroup[]).map((group) => (
     .legend {
       columns: 2;
     }
+    /* Tighter than on a phone. Six groups at the phone's rhythm make the slide
+       tall enough to push its own heading up under the nav at 1280x800. */
+    .legend__group { margin-bottom: 0.5rem; }
+    .legend__label { margin-bottom: 0.25rem; }
+    .legend ul     { gap: 0.1rem; }
   }
 
   /*

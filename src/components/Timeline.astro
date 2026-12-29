@@ -31,13 +31,6 @@ const education = timeline.filter((entry) => entry.kind === "education");
             <span class={`entry__dot entry__dot--${entry.track}`}></span>
           </div>
 
-          {/*
-            data-reveal belongs on the glass panel, not on a wrapper around it.
-            A filling opacity animation creates a stacking context, so on the
-            wrapper the panel's backdrop-filter samples that group rather than
-            the page behind, leaving the blur with nothing to blur. These
-            panels looked noticeably more transparent than every other card.
-          */}
           <div class="entry__panel glass-deep" data-reveal data-reveal-delay={index * 80}>
             <div class="entry__meta">
               <p class="t-small entry__when">{entry.start} to {entry.end}</p>

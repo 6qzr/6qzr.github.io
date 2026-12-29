@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
-import { person } from "../../data/site";
+import { person, trackLabels } from "../../data/site";
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection("projects");
@@ -16,7 +16,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const { data } = project;
 
-const trackLabel = data.track === "security" ? "Security" : "Full stack";
+const trackLabel = trackLabels[data.track];
 ---
 
 <Base title={`${data.title} | ${person.name}`} description={data.tagline}>

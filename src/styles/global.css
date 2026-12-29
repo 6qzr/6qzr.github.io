@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./scene-placeholder.css";
+@import "./glass-backdrop.css";
 
 /* ---------------------------------------------------------------------------
    Fonts
@@ -278,12 +279,9 @@ html[data-slides] {
 }
 
 /*
- * Phones pay for glass in a way a laptop does not. Every blurred surface is a
- * full read-back of what is behind it, at three device pixels per CSS pixel,
- * over a fixed photograph that is itself the size of the screen. A slightly
- * shallower blur keeps the material reading as glass and takes a third off
- * that bill. The translucency, which is what actually makes the text legible,
- * is unchanged.
+ * Phones pay for live blur in a way a laptop does not: it is a full read-back
+ * of what is behind, at three device pixels per CSS pixel. A slightly shallower
+ * blur on the nav still reads as glass and takes a third off that bill.
  *
  * :root.dark rather than .dark, so this still wins in dark mode.
  */
@@ -393,29 +391,42 @@ body {
 
 /* ---------------------------------------------------------------------------
    Liquid glass
-   Material weight encodes hierarchy: `.glass` for floating chrome and small
-   surfaces, `.glass-deep` for surfaces carrying dense text. Bigger surfaces
-   read as thicker. Never nest one inside the other.
+   Three weights, and only the first one blurs live:
+
+   - `.glass`       the nav and the hero button. Live blur, because the page
+                    moves underneath. Keep it to small, few surfaces.
+   - `.glass-deep`  panels carrying dense text. Looks frosted, but the frost is
+                    a pre-blurred picture of the backdrop (glass-backdrop.css).
+   - `.glass-flat`  chips, and anything sitting on a panel. Tint only.
+
+   The leaf canvas repaints every frame, and each repaint makes the browser
+   redo every live blur underneath it. With live blur on the panels the page
+   ran at 8 to 40fps while standing still. Do not add `backdrop-filter` to a
+   panel, or to anything there are several of.
 --------------------------------------------------------------------------- */
 .glass,
-.glass-deep {
+.glass-deep,
+.glass-flat {
   position: relative;
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(175%);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow);
 }
+.glass {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+}
 .glass-deep {
-  background: var(--glass-bg-deep);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--phi))) saturate(185%);
-  backdrop-filter: blur(calc(var(--glass-blur) * var(--phi))) saturate(185%);
+  background:
+    linear-gradient(var(--glass-bg-deep), var(--glass-bg-deep)) border-box,
+    var(--glass-scene) center / 100% 100% no-repeat border-box;
 }
 
 /* The bright top edge is light catching the lip of the material. Without it,
    glass reads as flat translucency rather than a physical surface. */
 .glass::before,
-.glass-deep::before {
+.glass-deep::before,
+.glass-flat::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -433,7 +444,8 @@ body {
   pointer-events: none;
 }
 .dark .glass::before,
-.dark .glass-deep::before {
+.dark .glass-deep::before,
+.dark .glass-flat::before {
   background: linear-gradient(
     to bottom,
     rgb(215 240 255 / 0.30),
@@ -465,8 +477,12 @@ body {
   opacity: 0;
   will-change: opacity, transform;
 }
+/* The resting state is declared here and the animation only fills backwards, so
+   once a panel has landed it stops holding a compositor layer of its own. */
 [data-reveal].is-revealed {
-  animation: rise 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  opacity: 1;
+  will-change: auto;
+  animation: rise 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 
 /* Instant feedback on press, not on release. */
@@ -491,7 +507,8 @@ body {
 
 @media (prefers-reduced-transparency: reduce) {
   .glass,
-  .glass-deep {
+  .glass-deep,
+  .glass-flat {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--bg);
@@ -500,7 +517,8 @@ body {
 
 @media (prefers-contrast: more) {
   .glass,
-  .glass-deep {
+  .glass-deep,
+  .glass-flat {
     background: var(--bg);
     border-color: var(--ink);
   }

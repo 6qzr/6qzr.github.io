@@ -10,8 +10,8 @@ const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string(),
-    /** Which half of the work this proves. Drives the card's accent. */
-    track: z.enum(["security", "fullstack"]),
+    /** Which kind of work this proves. Drives the label and the accent. */
+    track: z.enum(["security", "fullstack", "ai"]),
     tagline: z.string(),
     /**
      * Two or three sentences of plain description: what the thing is and what

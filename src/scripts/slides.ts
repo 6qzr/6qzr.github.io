@@ -153,7 +153,14 @@ export function initSlides(): void {
     const step = (now: number): void => {
       if (!animating) return;
       const t = Math.min(1, (now - start) / DURATION);
-      window.scrollTo(0, from + (to - from) * easeOutCubic(t));
+      // `instant` is essential. The stylesheet sets `scroll-behavior: smooth`
+      // for anchor links, and a plain scrollTo(x, y) obeys it: every frame then
+      // asked for a new smooth scroll and cancelled the last one, so the page
+      // sat still for the whole glide and lurched into place afterwards.
+      window.scrollTo({
+        top: from + (to - from) * easeOutCubic(t),
+        behavior: "instant",
+      });
 
       if (t < 1) {
         frame = requestAnimationFrame(step);

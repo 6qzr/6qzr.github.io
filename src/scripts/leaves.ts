@@ -23,7 +23,12 @@ const SHEET_SRC = "/images/leaves.webp";
 const FRAMES = 28;
 const VARIANTS = 3;
 const TILE = 72;
-const MAX_DPR = 2;
+/*
+ * A near leaf is drawn about 54 CSS px across from a 72px tile, so the sprite
+ * runs out of detail at 1.33 device pixels per CSS pixel. Rendering at 2 only
+ * gave the browser 1.8x the canvas to clear and composite on every frame.
+ */
+const MAX_DPR = 1.5;
 
 /*
  * Intro timings, in seconds.

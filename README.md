@@ -12,18 +12,19 @@ Based in Muscat, Oman.
 - BSc Computer Science, Sultan Qaboos University. Specialised in cybersecurity
   and computing infrastructure. GPA 3.56, Dean's List 2021 to 2024.
 - Full stack .NET developer and team lead on the Tamayuz Program (Codeline and
-  Rihal), leading a team of four through a full delivery, and now team leader on
-  its AI engineering track.
+  Rihal), leading teams of four on a community services platform and an AI
+  clinic assistant.
 - Information security rotation at Ooredoo across SOC, application security,
   GRC and network security.
 - ISC2 Certified in Cybersecurity (CC).
 
 ## Selected work
 
-**AI Agents & Workflows.** Current work, as team leader. An AI testing agent
-built with LangGraph and Playwright MCP that runs browser test cases against a
-web app and reports pass or fail, and durable workflows on Temporal with retry
-policies, timeouts and crash-recovery tests.
+**AI Clinic Front-Desk Assistant.** Built as team lead of four. Answers
+patient questions from clinic documents, books appointments, and holds risky
+actions for staff approval. A LangGraph agent calling four MCP servers secured
+with Google OAuth and per-user JWT scoping, with Qdrant, FastAPI and PostgreSQL,
+and 80% test coverage enforced in CI.
 
 **Hybrid Automated Vulnerability Scanner.** Graduation project. Finds
 vulnerabilities in both source code and third-party libraries, resolving

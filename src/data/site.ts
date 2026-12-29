@@ -47,7 +47,7 @@ export const about = {
   facts: [
     { label: "Based in", value: "Muscat, Oman" },
     { label: "Studied at", value: "Sultan Qaboos University" },
-    { label: "Currently", value: "Leading an AI engineering team at Tamayuz" },
+    { label: "Currently", value: "Developer and team lead at Tamayuz" },
     { label: "Happiest when", value: "A hard problem finally gives way" },
   ],
 } as const;
@@ -70,7 +70,7 @@ export const duality = {
         "Entity Framework Core and SQL Server",
         "Relational design from ERD to production schema",
         "TypeScript and Angular on the front end",
-        "AI agents and durable workflows: LangGraph, Temporal",
+        "AI agents with LangGraph, RAG and secured MCP servers",
         "Git-based sprint workflow, as team lead",
       ],
     },
@@ -168,7 +168,7 @@ export const timeline = [
     points: [
       "Led a team of four, owning architecture, branching strategy and code reviews across 53 tracked issues and two sprints.",
       "Shipped an ASP.NET Core backend with a TypeScript and Bootstrap 5 frontend, then ported it to Angular: 34 components, route guards, unit tests.",
-      "Now team leader on the AI engineering track: agents and workflows with LangGraph, Playwright and Temporal.",
+      "Led a four-person Scrum team building an AI clinic assistant with LangGraph, RAG and MCP.",
     ],
   },
   {

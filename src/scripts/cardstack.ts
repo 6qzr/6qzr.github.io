@@ -2,11 +2,15 @@
  * A deck of project cards, stacked and tilted like a hand of playing cards.
  *
  * Clicking the front card sends it out and around to the back of the deck
- * while everything behind steps forward. The flight is a single Web Animations
- * keyframe run rather than a CSS transition, because the card has to travel an
- * arc: out and away first, then in behind the others. A transition can only
- * interpolate straight from A to B, which reads as the card sliding through
- * the deck rather than around it.
+ * while everything behind steps forward. The flight is a Web Animations run
+ * rather than a CSS transition, because the card has to travel an arc: out and
+ * away first, then in behind the others. A transition can only interpolate
+ * straight from A to B, which reads as the card sliding through the deck
+ * rather than around it.
+ *
+ * The arc is a curve sampled into many keyframes, not a few poses. Between two
+ * keyframes the browser moves in a straight line, so with only a turning point
+ * in the middle the card reached it at full speed and reversed in one frame.
  *
  * Nothing here is required to read the content. Without JavaScript the cards
  * fall back to a plain stacked list, and the previous and next buttons work
@@ -14,7 +18,10 @@
  */
 
 /** Flight time. Slow enough to watch, short enough not to wait on. */
-const FLIGHT = 720;
+const FLIGHT = 860;
+
+/** Keyframes in the arc. Enough that the straight lines between them vanish. */
+const SAMPLES = 40;
 
 /** Below this the phone geometry applies. Matches the CSS breakpoint. */
 const NARROW = 768;
@@ -32,6 +39,12 @@ interface Fan {
   rotate: number;
   /** How far out a card arcs on its way round, in px. */
   arc: number;
+  /**
+   * Fade through the turn. The card changes places with the deck at the far
+   * end of the arc, which cannot be seen if it is clear of the deck by then.
+   * A phone has no room to get clear, so there it fades out and back instead.
+   */
+  fade: boolean;
 }
 
 /**
@@ -43,12 +56,14 @@ interface Fan {
  * which is the shake. The phone fan is tighter and its arc is measured against
  * the window rather than the deck, so the card stays on the screen it is on.
  */
-function fanFor(width: number): Fan {
+function fanFor(width: number, cardWidth: number, count: number): Fan {
   const viewport = window.innerWidth || width;
   if (viewport < NARROW) {
-    return { step: 0.038, lift: 0.42, rotate: 2.2, arc: Math.min(width * 0.5, viewport * 0.22) };
+    return { step: 0.038, lift: 0.42, rotate: 2.2, arc: Math.min(width * 0.5, viewport * 0.22), fade: true };
   }
-  return { step: 0.045, lift: 0.52, rotate: 3.6, arc: width * 0.72 };
+  // Past the front card and past the edges of the ones fanned out behind it.
+  const arc = cardWidth + (count - 1) * width * 0.045 + 24;
+  return { step: 0.045, lift: 0.52, rotate: 3.6, arc, fade: false };
 }
 
 interface Slot {
@@ -75,6 +90,33 @@ function transformFor(slot: Slot): string {
   return `translate3d(${slot.x.toFixed(2)}px, ${slot.y.toFixed(2)}px, 0) rotate(${slot.rotate.toFixed(2)}deg) scale(${slot.scale.toFixed(3)})`;
 }
 
+/**
+ * The way round, from the front of the deck to the back.
+ *
+ * Two curves added together: `out` leaves and comes back, `along` goes from the
+ * front slot to the back one. Both start and finish at zero speed and neither
+ * has a corner, so the sum does not either.
+ */
+function flightPath(to: Slot, cardWidth: number, fan: Fan): Keyframe[] {
+  return Array.from({ length: SAMPLES + 1 }, (_, i) => {
+    const t = i / SAMPLES;
+    const out = Math.sin(Math.PI * t) ** 2;
+    const along = t * t * (3 - 2 * t);
+    const frame: Keyframe = {
+      offset: t,
+      transform: transformFor({
+        x: (fan.arc - to.x / 2) * out + to.x * along,
+        y: -cardWidth * 0.1 * out + to.y * along,
+        rotate: 8 * out + to.rotate * along,
+        scale: 1 + 0.03 * out + (to.scale - 1) * along,
+      }),
+    };
+    // Gone only around the turn itself, and fully there well before landing.
+    if (fan.fade) frame.opacity = Math.min(1, Math.abs(t - 0.5) / 0.22).toFixed(3);
+    return frame;
+  });
+}
+
 export function initCardStack(root: HTMLElement): () => void {
   const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
   if (cards.length < 2) return () => {};
@@ -88,7 +130,10 @@ export function initCardStack(root: HTMLElement): () => void {
   let order = cards.map((_, i) => i);
   let flying = false;
   let width = root.getBoundingClientRect().width || 480;
-  let fan = fanFor(width);
+  let cardWidth = cards[0]!.offsetWidth || width;
+  let fan = fanFor(width, cardWidth, cards.length);
+  /** One deal asked for while another is in the air. */
+  let queued: (() => void) | null = null;
 
   const layout = (): void => {
     order.forEach((cardIndex, depth) => {
@@ -116,115 +161,81 @@ export function initCardStack(root: HTMLElement): () => void {
     flying = false;
     root.classList.remove("is-flying");
     layout();
+    const again = queued;
+    queued = null;
+    again?.();
+  };
+
+  /**
+   * Send one card along the arc, forwards or backwards.
+   *
+   * Its resting place is written before it leaves. The animation covers it
+   * until it lands, so there is nothing left to correct on arrival.
+   */
+  const fly = (card: HTMLElement, depth: number, reverse: boolean): void => {
+    flying = true;
+    root.classList.add("is-flying");
+    const back = slotAt(cards.length - 1, width, fan);
+    card.style.transform = transformFor(slotAt(depth, width, fan));
+    card.style.zIndex = reverse ? "0" : String(cards.length + 1);
+
+    const flight = card.animate(flightPath(back, cardWidth, fan), {
+      duration: FLIGHT,
+      direction: reverse ? "reverse" : "normal",
+    });
+
+    // z-index cannot be animated smoothly, so it changes at the far end of the
+    // arc, where the card is clear of the deck and all but standing still.
+    const swap = window.setTimeout(() => {
+      card.style.zIndex = reverse ? String(cards.length + 1) : "0";
+    }, FLIGHT / 2);
+    flight.addEventListener("cancel", () => window.clearTimeout(swap));
+    flight.addEventListener("finish", () => {
+      window.clearTimeout(swap);
+      settle();
+    });
+  };
+
+  /** Move the cards that are not in the air to where `order` puts them. */
+  const shuffleUp = (except: number): void => {
+    order.forEach((cardIndex, depth) => {
+      const card = cards[cardIndex];
+      if (!card || cardIndex === except) return;
+      card.style.transform = transformFor(slotAt(depth, width, fan));
+      card.style.zIndex = String(cards.length - depth);
+    });
   };
 
   /** Send the front card around to the back. */
   const next = (): void => {
-    if (flying) return;
-    const frontIndex = order[0];
-    if (frontIndex === undefined) return;
-    const card = cards[frontIndex];
-    if (!card) return;
-
-    const backDepth = cards.length - 1;
-    const from = slotAt(0, width, fan);
-    const to = slotAt(backDepth, width, fan);
-
+    if (flying) {
+      queued = next;
+      return;
+    }
+    const frontIndex = order[0]!;
+    order = [...order.slice(1), frontIndex];
     if (reducedMotion.matches) {
-      order = [...order.slice(1), frontIndex];
       layout();
       return;
     }
-
-    flying = true;
-    root.classList.add("is-flying");
-
-    // Everything else steps forward immediately, under CSS transitions, while
-    // the front card takes the long way round.
-    const rest = order.slice(1);
-    rest.forEach((cardIndex, depth) => {
-      const other = cards[cardIndex];
-      if (!other) return;
-      other.style.transform = transformFor(slotAt(depth, width, fan));
-      other.style.zIndex = String(cards.length - depth);
-    });
-
-    const flight = card.animate(
-      [
-        { transform: transformFor(from), offset: 0 },
-        {
-          // Out and away, lifted and turned, clearly in front of the deck.
-          transform: `translate3d(${fan.arc.toFixed(2)}px, ${(-width * 0.1).toFixed(2)}px, 0) rotate(13deg) scale(1.04)`,
-          offset: 0.42,
-        },
-        {
-          // Dropping in behind, still wide of the stack.
-          transform: `translate3d(${(fan.arc * 0.47).toFixed(2)}px, ${(to.y - 10).toFixed(2)}px, 0) rotate(${(to.rotate + 4).toFixed(2)}deg) scale(${(to.scale - 0.02).toFixed(3)})`,
-          offset: 0.74,
-        },
-        { transform: transformFor(to), offset: 1 },
-      ],
-      { duration: FLIGHT, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "forwards" },
-    );
-
-    // Drop it behind the others once it is clear of them. z-index cannot be
-    // animated smoothly, so it is switched at the point the card is furthest
-    // out and the change cannot be seen.
-    const dropBehind = window.setTimeout(() => {
-      card.style.zIndex = "0";
-    }, FLIGHT * 0.5);
-
-    flight.addEventListener("finish", () => {
-      window.clearTimeout(dropBehind);
-      flight.cancel();
-      order = [...order.slice(1), frontIndex];
-      settle();
-    });
-    flight.addEventListener("cancel", () => window.clearTimeout(dropBehind));
+    shuffleUp(frontIndex);
+    fly(cards[frontIndex]!, cards.length - 1, false);
   };
 
   /** Bring the back card to the front. The same flight, played backwards. */
   const previous = (): void => {
-    if (flying) return;
-    const backIndex = order[order.length - 1];
-    if (backIndex === undefined) return;
+    if (flying) {
+      queued = previous;
+      return;
+    }
+    const backIndex = order[order.length - 1]!;
     order = [backIndex, ...order.slice(0, -1)];
-
     if (reducedMotion.matches) {
       layout();
       return;
     }
-
-    const card = cards[backIndex];
-    const backDepth = cards.length - 1;
-    if (card) {
-      flying = true;
-      root.classList.add("is-flying");
-      const flight = card.animate(
-        [
-          { transform: transformFor(slotAt(backDepth, width, fan)), offset: 0 },
-          {
-            transform: `translate3d(${fan.arc.toFixed(2)}px, ${(-width * 0.1).toFixed(2)}px, 0) rotate(13deg) scale(1.04)`,
-            offset: 0.5,
-          },
-          { transform: transformFor(slotAt(0, width, fan)), offset: 1 },
-        ],
-        { duration: FLIGHT, easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "forwards" },
-      );
-      card.style.zIndex = String(cards.length + 1);
-      flight.addEventListener("finish", () => {
-        flight.cancel();
-        settle();
-      });
-    }
-
-    // The rest slide back a place while it travels.
-    order.slice(1).forEach((cardIndex, i) => {
-      const other = cards[cardIndex];
-      if (!other) return;
-      other.style.transform = transformFor(slotAt(i + 1, width, fan));
-      other.style.zIndex = String(cards.length - (i + 1));
-    });
+    shuffleUp(backIndex);
+    fly(cards[backIndex]!, 0, true);
   };
 
   /** Set by a swipe, so the click it ends with is not also a deal. */
@@ -319,7 +330,8 @@ export function initCardStack(root: HTMLElement): () => void {
     const measured = root.getBoundingClientRect().width || width;
     if (measured === width) return;
     width = measured;
-    fan = fanFor(width);
+    cardWidth = cards[0]!.offsetWidth || cardWidth;
+    fan = fanFor(width, cardWidth, cards.length);
     if (!flying) layout();
   };
   window.addEventListener("resize", onResize, { passive: true });

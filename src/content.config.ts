@@ -24,6 +24,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).min(1),
     highlights: z.array(z.string()).min(1),
     repo: z.string().url().nullable().default(null),
+    /** Shown on the project page in place of the repository's own path. */
+    repoLabel: z.string().nullable().default(null),
     /** Explains a missing repo link, e.g. an academic or private codebase. */
     repoNote: z.string().nullable().default(null),
     /** Lower sorts first. */

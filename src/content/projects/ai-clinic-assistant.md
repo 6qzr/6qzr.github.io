@@ -21,8 +21,9 @@ highlights:
   - "Answers patient questions from clinic documents using RAG, with Qdrant for vector search."
   - "Led a four-person Scrum team as Product Owner and Scrum Master."
   - "Delivered with 80% test coverage enforced in CI, and deployed to an Ubuntu server."
-repo: null
-repoNote: "Tamayuz Program team project"
+repo: "https://github.com/6qzr/Owlgent-Workspace"
+repoLabel: "View on GitHub"
+repoNote: null
 order: 1
 featured: true
 ---

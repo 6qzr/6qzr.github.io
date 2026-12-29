@@ -184,7 +184,7 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
     border-radius: clamp(1.25rem, 2.5vw, 2rem);
     transform-origin: 50% 90%;
     transition:
-      transform 620ms cubic-bezier(0.33, 0, 0.2, 1),
+      transform 700ms cubic-bezier(0.4, 0, 0.2, 1),
       box-shadow 300ms ease;
     /* A tap on a card is a deal, not a text selection, and never a grey flash. */
     -webkit-tap-highlight-color: transparent;
@@ -193,7 +193,7 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
   /*
     Promoted only while a card is actually in flight. A permanent layer per
     card is memory an iPhone spends the whole visit on an animation that runs
-    for 720ms at a time.
+    for under a second at a time.
   */
   .deck.is-flying .deck__card {
     will-change: transform;

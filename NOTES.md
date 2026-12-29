@@ -131,6 +131,13 @@ lifted and turned, so their top corners stand about 47px proud of it at
 the line of text there. `.deck__cards` carries a `margin-top` for them to rise
 into; if the fan gets steeper, that has to grow with it.
 
+**The deal is a sampled curve, not a few poses.** Between two keyframes the
+browser moves in a straight line, so a turning point in the middle is a corner:
+the card used to arrive there at 119px a frame and reverse in the next one.
+`flightPath` in `cardstack.ts` samples a curve instead. The card swaps places
+with the deck at the far end of the arc, so on a desktop the arc has to clear
+the whole fan, and on a phone, where it cannot, the card fades through the turn.
+
 **The `#work` section clips horizontally.** The fan leans right and the deal
 throws a card most of a deck-width sideways, both past the edge of a phone.
 Unclipped, the document got wider than the window on every deal and iOS Safari
